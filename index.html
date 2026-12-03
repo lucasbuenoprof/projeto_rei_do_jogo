@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rei do Vôlei (KOTC) - Placar</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome (Ícones) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- CSS Personalizado -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark text-light d-flex flex-column min-vh-100">
+
+    <!-- CABEÇALHO DA APLICAÇÃO -->
+    <header class="py-3 border-bottom border-secondary bg-black bg-opacity-50">
+        <div class="container d-flex justify-content-between align-items-center">
+            <h1 class="h3 mb-0 text-warning font-weight-bold">
+                <i class="fa-solid fa-crown me-2"></i>Rei do Jogo! <span class="fs-6 text-muted fw-normal">(King of the Court)</span>
+            </h1>
+            <button class="btn btn-outline-light btn-sm" data-bs-toggle="modal" data-bs-target="#configModal">
+                <i class="fa-solid fa-gear me-1"></i> Configurações
+            </button>
+        </div>
+    </header>
+
+    <main class="container my-4 flex-grow-1">
+        <!-- SEÇÃO DO CRONÔMETRO E CONTADOR DE RODADAS -->
+<div class="row justify-content-center mb-4">
+    <div class="col-md-8 col-lg-6">
+        <div class="card bg-black border-warning shadow-lg text-center">
+            <div class="card-body py-3">
+                <div class="d-flex justify-content-around align-items-center mb-2">
+                    <div>
+                        <i class="fa-solid fa-stopwatch text-warning me-1 fs-5"></i>
+                        <span class="text-warning text-uppercase fw-bold letter-spacing-1 fs-6">Tempo de Jogo</span>
+                    </div>
+                    <div class="border-start border-secondary ps-3">
+                        <i class="fa-solid fa-flag text-info me-1 fs-5"></i>
+                        <span class="text-info text-uppercase fw-bold letter-spacing-1 fs-6">Rodada</span>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-center align-items-center gap-4 mb-3">
+                    <div id="timerDisplay" class="display-3 fw-bold text-white font-monospace">15:00</div>
+                    <div class="display-4 fw-bold text-info font-monospace opacity-75">|</div>
+                    <div>
+                        <span id="rallyCount" class="display-3 fw-bold text-info font-monospace">1</span>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-center gap-2">
+                    <button id="btnStart" class="btn btn-success px-4" onclick="startTimer()">
+                        <i class="fa-solid fa-play me-1"></i> Iniciar
+                    </button>
+                    <button id="btnPause" class="btn btn-warning px-4 d-none" onclick="pauseTimer()">
+                        <i class="fa-solid fa-pause me-1"></i> Pausar
+                    </button>
+                    <button id="btnReset" class="btn btn-outline-danger" onclick="resetMatch()">
+                        <i class="fa-solid fa-rotate-left me-1"></i> Reiniciar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+        <!-- QUADRA E PLACAR DA PARTIDA -->
+        <div class="row g-4 mb-5">
+            <!-- LADO DO REI (DIREITA DA QUADRA / PONTUA) -->
+            <div class="col-md-6">
+                <div class="card bg-secondary bg-opacity-10 border-warning border-3 h-100 shadow">
+                    <div class="card-header bg-warning bg-opacity-20 text-warning fw-bold text-center py-2 fs-5">
+                        <i class="fa-solid fa-crown me-2"></i> LADO DO REI (Pontua)
+                    </div> 
+                    <div class="card-body text-center d-flex flex-column justify-content-between py-4">
+                        <div>
+                            <i class="fa-solid fa-crown text-warning fa-2x me-2"></i>
+                            <h2 id="kingTeamName" class="card-title text-warning fw-bold mb-1">Dupla 1</h2>
+                            <p class="small text-white" >Pontua ao vencer o jogo e se mantém como Rei do Jogo!</p>
+                        </div>
+                        <div class="my-3">
+                            <span id="kingScore" class="display-1 fw-bold text-white font-monospace">0</span>
+                            <span class="fs-4 text-white">pts</span>
+                        </div>
+                        <div>
+                            <button class="btn btn-warning btn-lg w-100 py-3 fw-bold shadow-sm" onclick="scoreKingPoint()">
+                                <i class="fa-solid fa-plus-circle me-1"></i> PONTO DO REI (+1)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DO DESAFIANTE (ENTRA PARA ROUBAR O LADO DO REI) -->
+            <div class="col-md-6">
+                <div class="card bg-secondary bg-opacity-10 border-info border-3 h-100 shadow">
+                    <div class="card-header bg-info bg-opacity-20 text-info fw-bold text-center py-2 fs-5">
+                        <i class="fa-solid fa-shield-halved me-2"></i> DESAFIANTE (Assume a Quadra)
+                    </div>
+                    <div class="card-body text-center d-flex flex-column justify-content-between py-4">
+                        <div>
+                            <h2 id="challengerTeamName" class="card-title text-info fw-bold mb-1">Dupla 2</h2>
+                            <p class="text-white small">Ao vencer o jogo, assume o lado do Rei.</p>
+                        </div>
+                        <div class="my-3">
+                            <span id="challengerScore" class="display-1 fw-bold text-white font-monospace">0</span>
+                            <span class="fs-4 text-white">pts</span>
+                        </div>
+                        <div>
+                            <button class="btn btn-info btn-lg text-white w-100 py-3 fw-bold shadow-sm" onclick="challengerWinsRally()">
+                                <i class="fa-solid fa-arrow-left me-1"></i> DESAFIANTE VENCEU O RALI
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRÓXIMOS DA FILA & TABELA DE CLASSIFICAÇÃO -->
+        <div class="row g-4">
+            <!-- PRÓXIMO TIME NA FILA -->
+            <div class="col-lg-4">
+                <div class="card bg-dark border-secondary h-100">
+                    <div class="card-header bg-secondary bg-opacity-20 text-white fw-bold">
+                        <i class="fa-solid fa-users-line me-2"></i> Próximos na Fila
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-primary d-flex align-items-center mb-3">
+                            <i class="fa-solid fa-bullhorn fs-4 me-3"></i>
+                            <div>
+                                <small class="text-uppercase fw-bold opacity-75 d-block">Próxima Dupla a Jogar:</small>
+                                <strong id="nextTeamText" class="fs-5">Dupla 3</strong>
+                            </div>
+                        </div>
+                        <h6 class="text-muted border-bottom border-secondary pb-2">Fila de Espera Completa:</h6>
+                        <ol id="queueList" class="list-group list-group-numbered list-group-flush bg-transparent">
+                            <!-- Inserido dinamicamente via JS -->
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABELA DE CLASSIFICAÇÃO -->
+            <div class="col-lg-8">
+                <div class="card bg-dark border-secondary h-100">
+                    <div class="card-header bg-secondary bg-opacity-20 text-white fw-bold d-flex justify-content-between align-items-center">
+                        <span><i class="fa-solid fa-trophy text-warning me-2"></i> Classificação Geral</span>
+                        <span class="badge bg-secondary" id="totalTeamsBadge">4 Duplas</span>
+                    </div>
+                    <div class="card-body p-0 table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="table-active text-secondary">
+                                    <th style="width: 10%">Pos.</th>
+                                    <th>Dupla</th>
+                                    <th class="text-center">Status Atual</th>
+                                    <th class="text-end pe-4">Pontuação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaderboardBody">
+                                <!-- Inserido dinamicamente via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- RODAPÉ -->
+    <footer id="rodape" class="text-center text-secondary py-3 small border-top border-secondary border-opacity-25 bg-dark mt-auto">
+        LB_Solutions™ - 2026
+    </footer>
+
+    <!-- MODAL DE CONFIGURAÇÕES -->
+    <div class="modal fade" id="configModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light border-secondary">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title"><i class="fa-solid fa-sliders me-2"></i> Configurações da Partida</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="configForm">
+                        <div class="mb-3">
+                            <label for="matchMinutes" class="form-label">Duração da Rodada (Minutos)</label>
+                            <input type="number" class="form-control bg-secondary bg-opacity-20 text-light border-secondary" id="matchMinutes" min="1" max="60" value="15">
+                        </div>
+                        <div class="mb-3">
+                            <label for="teamCount" class="form-label">Quantidade de Duplas</label>
+                            <input type="number" class="form-control bg-secondary bg-opacity-20 text-light border-secondary" id="teamCount" min="3" max="10" value="4">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nomes das Duplas</label>
+                            <div id="teamInputsContainer" class="d-flex flex-column gap-2">
+                                <!-- Inserido dinamicamente via JS -->
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-warning" onclick="applySettings()">Salvar & Reiniciar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- JavaScript Principal -->
+    <script src="script.js"></script>
+</body>
+</html>
